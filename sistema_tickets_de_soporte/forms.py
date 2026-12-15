@@ -1,5 +1,6 @@
 from django import forms
 from .models import Categoria, PerfilUsuario, Ticket, HistorialAuditoria
+from django.contrib.auth.models import Group, User
 
 ROLES_CHOICES = [
     ('Cliente', 'Cliente'),
@@ -121,3 +122,43 @@ class HistorialAuditoriaForm(forms.ModelForm):
                 attrs={'class': 'form-select'},
             ),
         }
+
+class GrupoForm(forms.ModelForm):
+    usuarios = forms.ModelMultipleChoiceField(
+        queryset=User.objects.all(),
+        required=False,
+        label='Usuarios asignados al grupo',
+        widget=forms.SelectMultiple(attrs={
+            'class': 'form-select',
+            'size': '5',
+        }),
+    )
+
+    class Meta:
+        model = Group
+        fields = ['name', 'permissions']
+        labels = {
+            'name': 'Nombre del Grupo',
+            'permissions': 'Permisos asignados',
+        }
+        widgets = {
+            'name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Ej: Tecnicos de Soporte',
+            }),
+            'permissions': forms.SelectMultiple(attrs={
+                'class': 'form-select',
+                'size': '10',
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk:
+            self.fields['usuarios'].initial = self.instance.user_set.all()
+
+    def save(self, commit=True):
+        grupo = super().save(commit=commit)
+        if commit:
+            grupo.user_set.set(self.cleaned_data['usuarios'])
+        return grupo

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Detalle Grupo - {{ grupo.name }}{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Grupo: {{ grupo.name }}</span>
+        <div class="d-flex gap-2">
+            <a href="{% url 'grupo_update' grupo.pk %}" class="btn btn-sm btn-primary">Editar</a>
+            <a href="{% url 'grupo_delete' grupo.pk %}" class="btn btn-sm btn-danger">Eliminar</a>
+            <a href="{% url 'grupo_list' %}" class="btn btn-sm btn-outline-secondary">Volver</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <h2 class="h6 fw-bold">Usuarios en este grupo</h2>
+        <ul class="mb-3">
+            {% for u in grupo.user_set.all %}
+                <li>{{ u.username }} ({{ u.email|default:"Sin correo" }})</li>
+            {% empty %}
+                <li class="text-muted">Sin usuarios asignados.</li>
+            {% endfor %}
+        </ul>
+        <h2 class="h6 fw-bold">Permisos asignados</h2>
+        <ul class="mb-0">
+            {% for perm in grupo.permissions.all %}
+                <li>{{ perm.content_type.app_label }} | {{ perm.name }} (<code>{{ perm.codename }}</code>)</li>
+            {% empty %}
+                <li class="text-muted">Sin permisos asignados.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

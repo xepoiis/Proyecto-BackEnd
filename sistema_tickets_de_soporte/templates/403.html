@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Acceso Denegado (403){% endblock %}
+
+{% block content %}
+<div class="card border-danger">
+    <div class="card-header bg-danger text-white fw-semibold">
+        Error 403 - Acceso Denegado por Permisos Insuficientes
+    </div>
+    <div class="card-body">
+        <p class="mb-3">
+            El usuario <strong>{{ user.username }}</strong> no cuenta con los permisos necesarios para acceder a esta vista o realizar esta operacion.
+        </p>
+        <a href="{% url 'inicio' %}" class="btn btn-dark">Volver al Inicio</a>
+    </div>
+</div>
+{% endblock %}
